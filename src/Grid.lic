@@ -1,0 +1,54 @@
+
+class Grid(public sectorSize: PosInt) {
+    val cells = Array(sectorSize*sectorSize) {
+        Array(sectorSize*sectorSize) { Cell[Value(this)]() }
+    }
+
+    pure fun sectorsCnt(): PosInt = @public sectorSize()
+
+    pure fun size(): PosInt = @public sectorSize()*sectorSize()
+
+    fun cellAt(r: Row(this), c: Col(this)): Cell[Value(this)] =
+        cells.get(r).get(c)
+
+    fun initializeCandidates() {
+        for (row in cells) {
+            for (cell in  row) {
+                if (!cell.isResolved()) {
+                    for (var i = 1; i <= size(); i += 1) {
+                        cell.addCandidate(i)
+                    }
+                }
+            }
+        }
+    }
+
+    fun toString(): String {
+        val cellWidth = str(size()).size()
+        val sepLineSizeSector = "+" ++ "-".repeat((cellWidth + 1) * sectorSize() + 1)
+        val sepLine = sepLineSizeSector.repeat(sectorsCnt()) ++ "+\n"
+        var s = ""
+        var r = 0
+        for (row in cells) {
+            if (r % sectorSize() == 0) {
+                s ++= sepLine
+            }
+            var c = 0
+            for (cell in row) {
+                if (c > 0) {
+                    s ++= " "
+                }
+                if (c % sectorSize() == 0) {
+                    s ++= "| "
+                }
+                s ++= cell.contentStr(cellWidth)
+                c += 1
+            }
+            s ++= " |\n"
+            r += 1
+        }
+        s ++= sepLine
+        return s
+    }
+
+}

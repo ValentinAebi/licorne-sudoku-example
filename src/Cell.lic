@@ -1,0 +1,33 @@
+import licorne.collections.LinearSet
+
+
+class Cell[V : Any] {
+    var content: V? = null
+    val candidates = LinearSet[V]()
+
+    fun currentValue(): V? = content
+
+    fun isResolved(): Boolean = content != null
+
+    fun resolve(value: V) {
+        if (content != null) {
+            panic "cell has already been resolved"
+        }
+        content = value
+        candidates.clear()
+    }
+
+    fun addCandidate(cand: V) {
+        candidates.add(cand)
+    }
+
+    fun contentStr(width: Cnt): String {
+        val value = currentValue()
+        if (value == null) {
+            return " ".repeat(width)
+        } else {
+            return str(value).padLeftTo(width)
+        }
+    }
+
+}

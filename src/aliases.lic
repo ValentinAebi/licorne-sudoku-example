@@ -1,0 +1,5 @@
+
+typealias Row(grid: Grid) = [0 ..< grid.size()]
+typealias Col(grid: Grid) = [0 ..< grid.size()]
+
+typealias Value(grid: Grid) = [1 .. grid.size()]

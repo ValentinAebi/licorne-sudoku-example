@@ -1,0 +1,10 @@
+
+object Main {
+
+    // TODO mention source of grids in README, if known
+    fun main() {
+        val grid = GridIO.readGrid("../grids/grid1.txt")
+        println(grid)
+    }
+
+}
