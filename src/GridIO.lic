@@ -1,20 +1,20 @@
 import licorne.io.Files.readAllLines
 import licorne.core.Assertions.assert
-
+import GridDim.*
 
 object GridIO {
 
-    // Currently, assumes that grids are 9x9, out of simplicity.
-    // The Grid class is in principle designed for arbitrary (square) grids.
     fun readGrid(path: String): Grid {
-        val grid = Grid(3)
+        val grid = Grid()
+        grid.makeGroups()
+        grid.initializeCandidates()
         val lines = readAllLines(path)
         var rowIdx = 0
         for (line in lines) {
             var colIdx = 0
             for (c in line) {
                 val value = Integer.parseInt(str(c))
-                assert(value != null && 0 <= value && value <= grid.size())
+                assert(value != null && 0 <= value && value <= gridSize())
                 if (value != 0) {
                     grid.cellAt(rowIdx!!, colIdx!!).resolve(value)
                 }

@@ -1,0 +1,46 @@
+import licorne.collections.ArrayList
+import licorne.collections.LinearSet
+import GridDim.*
+
+class Group(val grid: Grid) {
+    val cells = ArrayList[Cell]()
+    val candidates = LinearSet[Value]()
+
+    fun registerMutually(cell: Cell) {
+        cells.add(cell)
+        cell.addGroup(this)
+    }
+
+    fun initializeCandidates() {
+        for (var i = 1; i <= gridSize(); i += 1) {
+            candidates.add(i)
+        }
+    }
+
+    fun notifyPlaced(v: Value) {
+        candidates.remove(v)
+        for (cell in cells) {
+            cell.removeCandidate(v)
+        }
+    }
+
+    fun placeWhenUniquePos(): Boolean {
+        for (cand in candidates) {
+            var uniqueCell: Cell? = null
+            var abort = false   // TODO loop break could be useful here
+            for (cell in cells) {
+                if (cell.isCandidate(cand)) {
+                    abort = abort || (uniqueCell != null)
+                    uniqueCell = cell
+                }
+            }
+            if (!abort && uniqueCell != null) {
+                uniqueCell.resolve(cand)
+                // exit immediately because candidates has been modified, so its iterator becomes invalid
+                return true
+            }
+        }
+        return false
+    }
+
+}

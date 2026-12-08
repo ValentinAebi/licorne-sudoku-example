@@ -1,24 +1,53 @@
 import licorne.collections.LinearSet
+import licorne.collections.ArrayList
+import GridDim.*
 
+class Cell(val row: GridIdxBase(1), val col: GridIdxBase(1)) {
+    var content: Value? = null
+    val candidates = LinearSet[Value]()
+    val groups = ArrayList[Group]()
 
-class Cell[V : Any] {
-    var content: V? = null
-    val candidates = LinearSet[V]()
-
-    fun currentValue(): V? = content
+    fun currentValue(): Value? = content
 
     fun isResolved(): Boolean = content != null
 
-    fun resolve(value: V) {
+    fun resolve(value: Value) {
         if (content != null) {
             panic "cell has already been resolved"
         }
         content = value
         candidates.clear()
+        for (group in groups) {
+            group.notifyPlaced(value)
+        }
     }
 
-    fun addCandidate(cand: V) {
-        candidates.add(cand)
+    fun inferCandidateIfUnique(): Boolean {
+        val canInfer = candidates.size() == 1
+        if (canInfer) {
+            resolve(candidates.iterator().next())
+        }
+        return canInfer
+    }
+
+    fun addGroup(g: Group) {
+        groups.add(g)
+    }
+
+    fun isCandidate(cand: Value): Boolean =
+        candidates.contains(cand)
+
+    fun removeCandidate(cand: Value): Boolean {
+        if (isResolved()) {
+            return false
+        }
+        return candidates.remove(cand)
+    }
+
+    fun initializeCandidates() {
+        for (var i = 1; i <= gridSize(); i += 1) {
+            candidates.add(i)
+        }
     }
 
     fun contentStr(width: Cnt): String {
@@ -29,5 +58,9 @@ class Cell[V : Any] {
             return str(value).padLeftTo(width)
         }
     }
+
+    fun toString(): String =
+        "(" ++ str(row) ++ "," ++ str(col) ++ ") : "
+            ++ str(if (isResolved()) currentValue() else candidates)
 
 }

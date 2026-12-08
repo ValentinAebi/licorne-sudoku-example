@@ -1,0 +1,17 @@
+
+class Solver(val grid: Grid) {
+
+    fun solve() {
+        var changed = true
+        while (changed) {
+            changed = false
+            for (cell in grid.allCells()) {
+                changed = changed || cell.inferCandidateIfUnique()
+            }
+            for (group in grid.allGroups()) {
+                changed = changed || group.placeWhenUniquePos()
+            }
+        }
+    }
+
+}

@@ -1,22 +1,83 @@
+import GridDim.*
+import licorne.collections.Collection
+import licorne.collections.ArrayList
 
-class Grid(public sectorSize: PosInt) {
-    val cells = Array(sectorSize*sectorSize) {
-        Array(sectorSize*sectorSize) { Cell[Value(this)]() }
+class Grid {
+    val cells = Array(gridSize()) { rowZeroBased ->
+        Array(gridSize()) { colZeroBased -> Cell(rowZeroBased + 1, colZeroBased + 1) }
+    }
+    val groups = ArrayList[Group]()
+
+    fun cellAt(r: GridIdx, c: GridIdx): Cell =
+        cells.get(r).get(c)
+
+    fun allCells(): Collection[Cell] {
+        val ls = ArrayList()
+        for (row in cells) {
+            for (cell in row) {
+                ls.add(cell)
+            }
+        }
+        return ls
     }
 
-    pure fun sectorsCnt(): PosInt = @public sectorSize()
+    fun allGroups(): Collection[Group] = groups
 
-    pure fun size(): PosInt = @public sectorSize()*sectorSize()
-
-    fun cellAt(r: Row(this), c: Col(this)): Cell[Value(this)] =
-        cells.get(r).get(c)
+    fun isComplete(): Boolean {
+        var complete = true
+        // TODO non-local returns could be useful here
+        for (cell in allCells()) {
+            complete = complete && cell.isResolved()
+        }
+        return complete
+    }
 
     fun initializeCandidates() {
         for (row in cells) {
-            for (cell in  row) {
-                if (!cell.isResolved()) {
-                    for (var i = 1; i <= size(); i += 1) {
-                        cell.addCandidate(i)
+            for (cell in row) {
+                cell.initializeCandidates()
+            }
+        }
+        for (group in groups) {
+            group.initializeCandidates()
+        }
+    }
+
+    fun makeGroups() {
+        makeRows()
+        makeCols()
+        makeSquares()
+    }
+
+    private fun makeRows() {
+        for (row in cells) {
+            val group = newGroup()
+            for (cell in row) {
+                group.registerMutually(cell)
+            }
+        }
+    }
+
+    private fun makeCols() {
+        for (var c = 0; c < gridSize(); c += 1) {
+            val group = newGroup()
+            for (var r = 0; r < gridSize(); r += 1) {
+                val cell = cellAt(r, c)
+                group.registerMutually(cell)
+            }
+        }
+    }
+
+    private fun makeSquares() {
+        for (var sr = 0; sr < sectorsCnt(); sr += 1) {
+            for (var sc = 0; sc < sectorsCnt(); sc += 1) {
+                val group = newGroup()
+                for (var r = 0; r < sectorSize(); r += 1) {
+                    for (var c = 0; c < sectorSize(); c += 1) {
+                        val rowIdx = sr*sectorSize() + r
+                        val colIdx = sc*sectorSize() + c
+                        val cell = cellAt(rowIdx, colIdx)
+                        group.registerMutually(cell)
                     }
                 }
             }
@@ -24,7 +85,7 @@ class Grid(public sectorSize: PosInt) {
     }
 
     fun toString(): String {
-        val cellWidth = str(size()).size()
+        val cellWidth = str(gridSize()).size()
         val sepLineSizeSector = "+" ++ "-".repeat((cellWidth + 1) * sectorSize() + 1)
         val sepLine = sepLineSizeSector.repeat(sectorsCnt()) ++ "+\n"
         var s = ""
@@ -49,6 +110,12 @@ class Grid(public sectorSize: PosInt) {
         }
         s ++= sepLine
         return s
+    }
+
+    private fun newGroup(): Group {
+        val g = Group(this)
+        groups.add(g)
+        return g
     }
 
 }

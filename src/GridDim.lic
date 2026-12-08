@@ -1,0 +1,17 @@
+import GridDim.*
+import licorne.collections.LinearSet
+import licorne.collections.MutSet
+
+object GridDim {
+
+    pure fun sectorSize(): PosInt = 3
+
+    pure fun sectorsCnt(): PosInt = @public sectorSize()
+
+    pure fun gridSize(): PosInt = @public sectorsCnt() * sectorSize()
+
+}
+
+typealias GridIdx = GridIdxBase(0)
+typealias GridIdxBase(base: Cnt) = [base ..< gridSize() + base]
+typealias Value = [1 .. gridSize()]
