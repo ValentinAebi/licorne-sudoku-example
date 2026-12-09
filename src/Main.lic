@@ -1,7 +1,6 @@
 
 object Main {
 
-    // TODO mention source of grids in README, if known
     fun main(args: Array[String]) {
         if (args.size() != 1) {
             println("the sudoku solver expects exactly 1 argument: the path to the grid file")
