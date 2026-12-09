@@ -1,9 +1,10 @@
 
-class Solver(val grid: Grid) {
+object Solver {
 
-    fun solve() {
+    fun solve(grid: Grid) {
         var changed = true
         while (changed) {
+            // FIXME: using higher-order functions to iterate through cells and groups (in the style of foreachCell) triggers a bug in the compiler, probably because of the heap-allocated variables
             changed = false
             for (cell in grid.allCells()) {
                 changed = changed || cell.inferCandidateIfUnique()

@@ -23,13 +23,15 @@ class Grid {
 
     fun allGroups(): Collection[Group] = groups
 
-    fun isComplete(): Boolean {
-        var complete = true
+    fun emptyCnt(): Cnt {
+        var cnt = 0
         // TODO non-local returns could be useful here
         for (cell in allCells()) {
-            complete = complete && cell.isResolved()
+            if (!cell.isResolved()) {
+                cnt += 1
+            }
         }
-        return complete
+        return cnt
     }
 
     fun initializeCandidates() {

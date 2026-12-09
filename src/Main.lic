@@ -7,9 +7,17 @@ object Main {
             println("the sudoku solver expects exactly 1 argument: the path to the grid file")
             return
         }
-        val grid = GridIO.readGrid(args.get(0))
+        val filename = args.get(0)
+        println("Loading grid from " ++ str(filename))
+        val grid = GridIO.readGrid(filename)
+        println("Grid has " ++ str(grid.emptyCnt()) ++ " empty cell(s)")
         println(grid)
-        Solver(grid).solve()
+        println("Running inference")
+        Solver.solve(grid)
+        println(
+            if (grid.emptyCnt() == 0) "Grid solved"
+            else (str(grid.emptyCnt()) ++ " empty cell(s) left")
+        )
         println(grid)
     }
 
