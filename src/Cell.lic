@@ -22,10 +22,12 @@ class Cell(val row: GridIdxBase(1), val col: GridIdxBase(1)) {
         }
     }
 
-    fun inferCandidateIfUnique(): Boolean {
+    fun inferCandidateIfUnique(logger: Logger): Boolean {
         val canInfer = candidates.size() == 1
         if (canInfer) {
-            resolve(candidates.iterator().next())
+            val uniqueCand = candidates.iterator().next()
+            logger.logDecision(str(uniqueCand) ++ " is the only candidate for " ++ positionDescr())
+            resolve(uniqueCand)
         }
         return canInfer
     }
@@ -59,8 +61,10 @@ class Cell(val row: GridIdxBase(1), val col: GridIdxBase(1)) {
         }
     }
 
+    fun positionDescr(): String =
+        "(" ++ str(row) ++ "," ++ str(col) ++ ")"
+
     fun toString(): String =
-        "(" ++ str(row) ++ "," ++ str(col) ++ ") : "
-            ++ str(if (isResolved()) currentValue() else candidates)
+        positionDescr() ++ " : " ++ str(if (isResolved()) currentValue() else candidates)
 
 }

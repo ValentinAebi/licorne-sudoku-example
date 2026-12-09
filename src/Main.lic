@@ -13,12 +13,20 @@ object Main {
         println("Grid has " ++ str(grid.emptyCnt()) ++ " empty cell(s)")
         println(grid)
         println("Running inference")
-        Solver.solve(grid)
+        Solver(PrintLogger).solve(grid)
         println(
             if (grid.emptyCnt() == 0) "Grid solved"
             else (str(grid.emptyCnt()) ++ " empty cell(s) left")
         )
         println(grid)
+    }
+
+}
+
+object PrintLogger : Logger {
+
+    fun logDecision(msg: String) {
+        println(msg)
     }
 
 }

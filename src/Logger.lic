@@ -1,0 +1,4 @@
+
+interface Logger {
+    fun logDecision(msg: String)
+}

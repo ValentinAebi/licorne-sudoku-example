@@ -53,7 +53,7 @@ class Grid {
 
     private fun makeRows() {
         for (row in cells) {
-            val group = newGroup()
+            val group = newGroup("row")
             for (cell in row) {
                 group.registerMutually(cell)
             }
@@ -62,7 +62,7 @@ class Grid {
 
     private fun makeCols() {
         for (var c = 0; c < gridSize(); c += 1) {
-            val group = newGroup()
+            val group = newGroup("column")
             for (var r = 0; r < gridSize(); r += 1) {
                 val cell = cellAt(r, c)
                 group.registerMutually(cell)
@@ -73,7 +73,7 @@ class Grid {
     private fun makeSquares() {
         for (var sr = 0; sr < sectorsCnt(); sr += 1) {
             for (var sc = 0; sc < sectorsCnt(); sc += 1) {
-                val group = newGroup()
+                val group = newGroup("square")
                 for (var r = 0; r < sectorSize(); r += 1) {
                     for (var c = 0; c < sectorSize(); c += 1) {
                         val rowIdx = sr*sectorSize() + r
@@ -114,8 +114,8 @@ class Grid {
         return s
     }
 
-    private fun newGroup(): Group {
-        val g = Group(this)
+    private fun newGroup(kind: GroupKind): Group {
+        val g = Group(kind)
         groups.add(g)
         return g
     }

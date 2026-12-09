@@ -2,7 +2,9 @@ import licorne.collections.ArrayList
 import licorne.collections.LinearSet
 import GridDim.*
 
-class Group(val grid: Grid) {
+typealias GroupKind = {"row", "column", "square"}
+
+class Group(public kind: GroupKind) {
     val cells = ArrayList[Cell]()
     val candidates = LinearSet[Value]()
 
@@ -24,7 +26,7 @@ class Group(val grid: Grid) {
         }
     }
 
-    fun placeWhenUniquePos(): Boolean {
+    fun placeWhenUniquePos(logger: Logger): Boolean {
         for (cand in candidates) {
             var uniqueCell: Cell? = null
             var abort = false   // TODO loop break could be useful here
@@ -35,6 +37,7 @@ class Group(val grid: Grid) {
                 }
             }
             if (!abort && uniqueCell != null) {
+                logger.logDecision(uniqueCell.positionDescr() ++ " is the only possibility in its " ++ kind ++ " for value " ++ str(cand))
                 uniqueCell.resolve(cand)
                 // exit immediately because candidates has been modified, so its iterator becomes invalid
                 return true
